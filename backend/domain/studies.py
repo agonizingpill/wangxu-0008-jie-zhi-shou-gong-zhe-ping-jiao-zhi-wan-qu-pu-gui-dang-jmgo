@@ -37,6 +37,8 @@ def reconstruct(conn, payload):
     reference_sha256 = hashlib.sha256(json.dumps(reference, separators=(",", ":")).encode()).hexdigest()
     result = bend_model.reconstruct(reference, [r["resistance"] for r in pair])
     study_repository.write_reconstruction(conn, study["id"], pair, result)
+    # 新铰有了自己的实测重建，换侧携带过来的容量口径即失效
+    conn.execute("DELETE FROM hinge_capacity_snapshots WHERE edition_id=%s", (edition_id,))
     return {"basis_profiles": result["profiles"], "reference_size": result["reference_size"],
             "reference_sha256": reference_sha256,
             "max_rmse": round(max(result["rmse"]), 6), "rmse_limit": RESIDUAL_LIMIT,

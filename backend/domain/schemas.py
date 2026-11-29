@@ -28,3 +28,29 @@ class StudyInput(BaseModel):
 class DossierInput(BaseModel):
     study_id: int = Field(gt=0)
     catalog_ref: Code
+
+
+class LoanRequest(BaseModel):
+    accession: Code
+    planned_folds: int = Field(ge=1, le=100000)
+    idempotency_key: Code
+
+
+class LoanReturnItem(BaseModel):
+    side: Literal["left", "right"]
+    actual_folds: int = Field(ge=0, le=100000)
+
+
+class LoanReturnInput(BaseModel):
+    returns: list[LoanReturnItem] = Field(min_length=1, max_length=2)
+    idempotency_key: Code
+    note: str = Field(default="", max_length=300)
+
+
+class StopLineInput(BaseModel):
+    construction: Literal["washi", "mulberry"]
+    stop_force: float = Field(gt=0, le=40, allow_inf_nan=False)
+
+
+class HingeSwitchInput(BaseModel):
+    workshop: str = Field(min_length=2, max_length=90)
